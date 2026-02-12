@@ -1,0 +1,58 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import FormattedDate from "@components/FormattedDate.astro";
+import { readingTime } from "@lib/utils";
+import BackToPrev from "@components/BackToPrev.astro";
+import { getCategoryColor } from "@lib/categoryColors";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("blog"))
+    .filter(post => !post.data.draft)
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: post,
+  }));
+}
+type Props = CollectionEntry<"blog">;
+
+const post = Astro.props;
+const { Content } = await post.render();
+---
+
+<PageLayout title={post.data.title} description={post.data.description}>
+  <Container>
+    <div class="mb-6">
+      <BackToPrev href="/blog">Back to blog</BackToPrev>
+    </div>
+    <div class="mb-12 max-w-3xl mx-auto">
+      <div class="rounded-xl bg-white/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 shadow-sm px-6 py-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-4 justify-between">
+          <div class="flex items-center gap-2 text-sm text-stone-500 dark:text-stone-400">
+            <FormattedDate date={post.data.date} />
+            <span class="opacity-50">•</span>
+            <span>{readingTime(post.body)}</span>
+          </div>
+          {post.data.categories && post.data.categories.length > 0 && (
+            <div class="flex flex-wrap gap-2">
+              {post.data.categories.map((category: string) => (
+                <span class={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-full border ${getCategoryColor(category)}`}>{category}</span>
+              ))}
+            </div>
+          )}
+        </div>
+        <h1 class="text-4xl md:text-5xl font-bold text-stone-900 dark:text-stone-100 leading-tight">
+          {post.data.title}
+        </h1>
+        <p class="text-lg text-stone-600 dark:text-stone-400 leading-relaxed">
+          {post.data.description}
+        </p>
+      </div>
+    </div>
+    <article class="animate prose prose-stone dark:prose-invert prose-lg max-w-none prose-headings:font-bold prose-headings:text-stone-900 dark:prose-headings:text-stone-100 prose-p:text-stone-700 dark:prose-p:text-stone-300 prose-p:leading-relaxed prose-a:text-stone-900 dark:prose-a:text-stone-100 prose-a:underline-offset-4 prose-code:text-stone-900 dark:prose-code:text-stone-100 prose-pre:bg-stone-900 dark:prose-pre:bg-stone-800">
+      <Content />
+    </article>
+  </Container>
+</PageLayout>

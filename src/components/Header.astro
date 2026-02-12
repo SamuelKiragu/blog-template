@@ -1,0 +1,53 @@
+---
+import Container from "@components/Container.astro";
+import Link from "@components/Link.astro";
+import { SITE } from "@consts";
+---
+
+<header>
+  <Container>
+    <div class="flex flex-wrap gap-y-2 justify-between">
+      <Link href="/" underline={false}>
+        <div class="font-semibold">
+          {SITE.NAME}
+        </div>
+      </Link>
+      <nav class="flex gap-1 items-center">
+        <Link href="/blog">
+          blog
+        </Link>
+        <span>
+          {`/`}
+        </span>
+        <!-- Theme toggle switch -->
+        <button id="theme-toggle" aria-label="Toggle theme" class="ml-2 p-1 rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-800">
+          <svg id="theme-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2m0 18v2m11-11h-2M3 12H1m16.95 7.07l-1.41-1.41M6.34 6.34L4.93 4.93m12.02 0l-1.41 1.41M6.34 17.66l-1.41 1.41" />
+          </svg>
+        </button>
+      </nav>
+    </Container>
+    <script>
+      const toggle = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      if (toggle) {
+        toggle.onclick = () => {
+          const html = document.documentElement;
+          html.classList.toggle('dark');
+          // Optionally, persist theme
+          if (html.classList.contains('dark')) {
+            localStorage.setItem('theme', 'dark');
+          } else {
+            localStorage.setItem('theme', 'light');
+          }
+        };
+        // On load, set theme from localStorage
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      }
+    </script>
+    </div>
+  </Container>
+</header>
